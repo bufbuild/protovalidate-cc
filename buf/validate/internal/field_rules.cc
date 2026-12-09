@@ -225,7 +225,7 @@ absl::StatusOr<std::unique_ptr<FieldValidationRules>> NewFieldRules(
       if (field->cpp_type() != google::protobuf::FieldDescriptor::CPPTYPE_MESSAGE ||
           field->message_type()->full_name() !=
               google::protobuf::Duration::descriptor()->full_name()) {
-        return absl::InvalidArgumentError("duration field validator on non-duration field");
+        return absl::FailedPreconditionError("duration field validator on non-duration field");
       } else {
         auto result = std::make_unique<FieldValidationRules>(field, fieldLvl);
         auto status = BuildCelRules(
@@ -241,7 +241,7 @@ absl::StatusOr<std::unique_ptr<FieldValidationRules>> NewFieldRules(
       if (field->cpp_type() != google::protobuf::FieldDescriptor::CPPTYPE_MESSAGE ||
           field->message_type()->full_name() !=
               google::protobuf::FieldMask::descriptor()->full_name()) {
-        return absl::InvalidArgumentError("field_mask field validator on non-field_mask field");
+        return absl::FailedPreconditionError("field_mask field validator on non-field_mask field");
       } else {
         auto result = std::make_unique<FieldValidationRules>(field, fieldLvl);
         auto status = BuildCelRules(
@@ -257,7 +257,7 @@ absl::StatusOr<std::unique_ptr<FieldValidationRules>> NewFieldRules(
       if (field->cpp_type() != google::protobuf::FieldDescriptor::CPPTYPE_MESSAGE ||
           field->message_type()->full_name() !=
               google::protobuf::Timestamp::descriptor()->full_name()) {
-        return absl::InvalidArgumentError("timestamp field validator on non-timestamp field");
+        return absl::FailedPreconditionError("timestamp field validator on non-timestamp field");
       } else {
         auto result = std::make_unique<FieldValidationRules>(field, fieldLvl);
         auto status = BuildCelRules(
@@ -271,9 +271,9 @@ absl::StatusOr<std::unique_ptr<FieldValidationRules>> NewFieldRules(
       break;
     case FieldRules::kRepeated:
       if (!field->is_repeated()) {
-        return absl::InvalidArgumentError("repeated field validator on non-repeated field");
+        return absl::FailedPreconditionError("repeated field validator on non-repeated field");
       } else if (field->is_map()) {
-        return absl::InvalidArgumentError("repeated field validator on map field");
+        return absl::FailedPreconditionError("repeated field validator on map field");
       } else {
         std::unique_ptr<FieldValidationRules> items;
         if (fieldLvl.repeated().has_items()) {
@@ -301,7 +301,7 @@ absl::StatusOr<std::unique_ptr<FieldValidationRules>> NewFieldRules(
       break;
     case FieldRules::kMap:
       if (!field->is_map()) {
-        return absl::InvalidArgumentError("map field validator on non-map field");
+        return absl::FailedPreconditionError("map field validator on non-map field");
       } else {
         auto keyRulesOr = NewFieldRules(
             messageFactory,
@@ -337,7 +337,7 @@ absl::StatusOr<std::unique_ptr<FieldValidationRules>> NewFieldRules(
     case FieldRules::kAny:
       if (field->cpp_type() != google::protobuf::FieldDescriptor::CPPTYPE_MESSAGE ||
           field->message_type()->full_name() != google::protobuf::Any::descriptor()->full_name()) {
-        return absl::InvalidArgumentError("any field validator on non-any field");
+        return absl::FailedPreconditionError("any field validator on non-any field");
       } else {
         auto result = std::make_unique<FieldValidationRules>(field, fieldLvl, &fieldLvl.any());
         auto status = BuildCelRules(

@@ -19,6 +19,9 @@
 #include "buf/validate/conformance/cases/custom_rules/custom_rules.pb.h"
 #include "buf/validate/conformance/cases/repeated.pb.h"
 #include "buf/validate/conformance/cases/strings.pb.h"
+#include "buf/validate/conformance/cases/wkt_any.pb.h"
+#include "buf/validate/conformance/cases/wkt_duration.pb.h"
+#include "buf/validate/conformance/cases/wkt_timestamp.pb.h"
 #include "eval/public/activation.h"
 #include "eval/public/builtin_func_registrar.h"
 #include "eval/public/cel_expr_builder_factory.h"
@@ -480,6 +483,26 @@ TEST(ValidatorTest, MessageRule) {
   EXPECT_EQ(violations_or.value().violations(1).proto().message(), "c must not equal d");
   EXPECT_EQ(violations_or.value().violations(2).proto().rule_id(), "message_expression_nested");
   EXPECT_EQ(violations_or.value().violations(2).proto().message(), "a must be greater than b");
+}
+
+TEST(ValidatorTest, WellKnownRulesOnWrongFieldTypeAreCompilationErrors) {
+  conformance::cases::AnyWrongTypeScalar any_wrong_type;
+  conformance::cases::DurationWrongTypeScalar duration_wrong_type;
+  conformance::cases::TimestampWrongTypeScalar timestamp_wrong_type;
+  const google::protobuf::Message* messages[] = {
+      &any_wrong_type, &duration_wrong_type, &timestamp_wrong_type};
+  auto factory_or = ValidatorFactory::New();
+  ASSERT_TRUE(factory_or.ok()) << factory_or.status();
+  auto factory = std::move(factory_or).value();
+  google::protobuf::Arena arena;
+  auto validator = factory->NewValidator(&arena, false);
+  for (const auto* message : messages) {
+    auto violations_or = validator.Validate(*message);
+    ASSERT_FALSE(violations_or.ok()) << message->GetTypeName();
+    // The conformance runner reports kFailedPrecondition as a compilation error.
+    EXPECT_EQ(violations_or.status().code(), absl::StatusCode::kFailedPrecondition)
+        << message->GetTypeName() << ": " << violations_or.status();
+  }
 }
 
 } // namespace
