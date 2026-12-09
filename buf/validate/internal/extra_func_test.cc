@@ -14,6 +14,8 @@
 
 #include "buf/validate/internal/extra_func.h"
 
+#include <string>
+
 #include "gtest/gtest.h"
 
 TEST(ExtraFuncTest, TestIpPrefix) {
@@ -57,4 +59,18 @@ TEST(ExtraFuncTest, TestIpPrefix) {
   EXPECT_FALSE(buf::validate::internal::IsHostAndPort("example.com:00", false));
   EXPECT_FALSE(buf::validate::internal::IsHostAndPort("example.com:080", false));
   EXPECT_TRUE(buf::validate::internal::IsHostAndPort("[::0%00]]", false));
+}
+
+TEST(ExtraFuncTest, TestHostname) {
+  // Four 62-character labels and one 1-character label, joined by dots: 253
+  // characters, the longest valid hostname.
+  const std::string label(62, 'a');
+  const std::string name = label + "." + label + "." + label + "." + label + ".b";
+  ASSERT_EQ(name.size(), 253);
+  EXPECT_TRUE(buf::validate::internal::IsHostname(name));
+  EXPECT_TRUE(buf::validate::internal::IsHostname(name + "."));
+  EXPECT_FALSE(buf::validate::internal::IsHostname("a" + name));
+  EXPECT_FALSE(buf::validate::internal::IsHostname("a" + name + "."));
+  EXPECT_FALSE(buf::validate::internal::IsHostname(""));
+  EXPECT_FALSE(buf::validate::internal::IsHostname("."));
 }
