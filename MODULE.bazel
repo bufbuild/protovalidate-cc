@@ -44,7 +44,7 @@ bazel_dep(name = "abseil-cpp", version = "20260526.0", repo_name = "com_google_a
 
 bazel_dep(name = "cel-cpp", version = "0.16.1", repo_name = "com_google_cel_cpp")
 
-bazel_dep(name = "protovalidate", version = "1.2.2", repo_name = "com_github_bufbuild_protovalidate")
+bazel_dep(name = "protovalidate", version = "1.3.0", repo_name = "com_github_bufbuild_protovalidate")
 
 # Backport https://github.com/cel-expr/cel-cpp/commit/5053f465b5826b934d4ee63f784a19f4cfb3edcb
 # for Bazel 9.x compatibility.

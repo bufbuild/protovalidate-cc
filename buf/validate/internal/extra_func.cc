@@ -172,10 +172,14 @@ cel::CelValue endsWith(
 }
 
 bool IsHostname(std::string_view toValidate) {
-  if (toValidate.empty() || toValidate.length() > 253) {
+  if (toValidate.empty()) {
     return false;
   }
+  // The 253-character limit excludes the optional trailing dot.
   toValidate = absl::StripSuffix(toValidate, ".");
+  if (toValidate.length() > 253) {
+    return false;
+  }
   bool allDigits = false;
   for (auto part : absl::StrSplit(toValidate, '.')) {
     allDigits = true;
